@@ -1,0 +1,488 @@
+<UserControl x:Class="Aplicacion_WPF.Views.TestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Aplicacion_WPF.ViewModels"
+             xmlns:views="clr-namespace:Aplicacion_WPF.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TestViewModel}"
+             d:DesignHeight="700" d:DesignWidth="900">
+
+    <UserControl.Resources>
+        <!-- Recuadro de cada panel lateral -->
+        <Style x:Key="PanelLateral" TargetType="Border">
+            <Setter Property="Background" Value="#70000000" />
+            <Setter Property="BorderBrush" Value="#000000" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="TituloPanel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource FuenteTitulo}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource ColorTitulo}" />
+            <Setter Property="Effect" Value="{StaticResource SombraTexto}" />
+        </Style>
+        <Style x:Key="ExplicacionPanel" TargetType="TextBlock" BasedOn="{StaticResource TextoSecundario}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style x:Key="CasillaMostrar" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Margin" Value="0,3" />
+        </Style>
+
+        <!-- Casilla pequeña (caja de 14 px) para «Grabar GIF»: pesa menos visualmente -->
+        <Style x:Key="CasillaPequena" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Caja" Width="14" Height="14" Background="#000000"
+                                    BorderBrush="{StaticResource ColorBordeControl}" BorderThickness="2" VerticalAlignment="Center">
+                                <Rectangle x:Name="Marca" Width="6" Height="6" Fill="{StaticResource ColorExito}" Visibility="Collapsed" />
+                            </Border>
+                            <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Marca" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Caja" Property="BorderBrush" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botón sin relieve, como un enlace de texto (p. ej. «Carpeta…» de Grabar GIF) -->
+        <Style x:Key="BotonEnlace" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource ColorTextoSecundario}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="2,0">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource ColorDestacado}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Pestañas: la primera es la pantalla original; el resto, herramientas del laboratorio -->
+    <TabControl Style="{StaticResource PestanasPantalla}" Tag="Test">
+
+        <!-- ===== Ver jugar ===== -->
+        <TabItem Header="Ver jugar">
+            <Grid Margin="24,16,24,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="310" />  <!-- Opciones -->
+                    <ColumnDefinition Width="*" />    <!-- Agente jugando y resultados -->
+                </Grid.ColumnDefinitions>
+
+                <!-- ===== Columna izquierda: opciones del test ===== -->
+                <DockPanel Grid.Column="0" Margin="0,0,24,0">
+
+                    <!-- Botones abajo -->
+                    <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,10,0,0">
+                        <Button Content="Probar" Command="{Binding ProbarCommand}" Height="44" Margin="0,0,6,0" />
+                        <Button Content="Detener" Command="{Binding DetenerCommand}" Height="44" Margin="6,0,0,0" />
+                    </UniformGrid>
+
+                    <!-- Visualizaciones opcionales: se pueden cambiar en cualquier momento, también durante el test -->
+                    <Border DockPanel.Dock="Bottom" Margin="0,12,0,0" Background="#50000000" BorderBrush="#000000"
+                            BorderThickness="2" Padding="10,8">
+                        <!-- Barra horizontal: si una opción no cabe de ancho, se puede desplazar para leerla entera -->
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0,0,0,2">
+                            <TextBlock Text="Mostrar" Style="{StaticResource TituloPanel}" Margin="0,0,0,6" />
+                            <CheckBox Content="Lo que piensa (Q / π)" IsChecked="{Binding MostrarPensamiento}" Style="{StaticResource CasillaMostrar}"
+                                      ToolTip="Valores Q (DQN) o probabilidades (PPO) de cada acción en cada paso" />
+                            <CheckBox Content="Lo que ve la red (64×64)" IsChecked="{Binding MostrarRed}" Style="{StaticResource CasillaMostrar}"
+                                      ToolTip="La imagen pequeña que recibe realmente la red neuronal" />
+                            <CheckBox Content="Gráfica del valor" IsChecked="{Binding MostrarValor}" Style="{StaticResource CasillaMostrar}"
+                                      ToolTip="V(s) (PPO) o el Q máximo (DQN) a lo largo del episodio" />
+                            <CheckBox Content="Seguridad de la decisión" IsChecked="{Binding MostrarSeguridad}" Style="{StaticResource CasillaMostrar}"
+                                      ToolTip="Cuánto se fía de la acción elegida; avisa cuando duda" />
+                            <CheckBox Content="Frenar en las dudas" IsChecked="{Binding FrenarEnDudas}" Style="{StaticResource CasillaMostrar}"
+                                      Margin="28,3,0,3" IsEnabled="{Binding MostrarSeguridad}"
+                                      ToolTip="Pausa de 0,7 s cada vez que la mejor y la segunda acción casi empatan" />
+                            <CheckBox Content="Historial de acciones" IsChecked="{Binding MostrarHistorial}" Style="{StaticResource CasillaMostrar}"
+                                      ToolTip="Últimas 20 acciones, choques contra la pared y vueltas atrás" />
+                        </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Opciones: bloqueadas mientras hay un test en marcha -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                    <StackPanel IsEnabled="{Binding Libre}">
+                        <TextBlock Text="Juego" Style="{StaticResource Etiqueta}" />
+                        <ComboBox ItemsSource="{Binding Juegos}" DisplayMemberPath="Nombre"
+                                  SelectedItem="{Binding JuegoSeleccionado}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Modelo entrenado" Style="{StaticResource Etiqueta}" />
+                        <ComboBox ItemsSource="{Binding Modelos}" DisplayMemberPath="Nombre"
+                                  SelectedItem="{Binding ModeloSeleccionado}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding ModeloSeleccionado.Descripcion}" FontSize="14"
+                                   Style="{StaticResource TextoSecundario}" Margin="0,0,0,8" />
+                        <UniformGrid Columns="2" Margin="0,0,0,12">
+                            <Button Content="Examinar" Command="{Binding ExaminarCommand}" FontSize="9" Margin="0,0,4,0" />
+                            <Button Content="Recargar" Command="{Binding RecargarCommand}" FontSize="9" Margin="4,0,0,0" />
+                        </UniformGrid>
+
+                        <TextBlock Text="Niveles" Style="{StaticResource Etiqueta}" />
+                        <ComboBox ItemsSource="{Binding OpcionesNiveles}" DisplayMemberPath="Nombre"
+                                  SelectedItem="{Binding NivelesSeleccionados}" Margin="0,0,0,12" />
+
+                        <!-- Solo con "Un nivel concreto" -->
+                        <StackPanel Visibility="{Binding EsNivelConcreto, Converter={StaticResource BoolAVisibilidad}}" Margin="0,-4,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Semilla del nivel" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBox Text="{Binding SemillaNivel, UpdateSourceTrigger=PropertyChanged}" Width="120" />
+                            </StackPanel>
+                            <TextBlock FontSize="13" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0"
+                                       Text="Todos los episodios se juegan en este laberinto. Truco: elige una fila de la tabla y pulsa «Repetir nivel»." />
+                        </StackPanel>
+
+                        <TextBlock Text="Política" Style="{StaticResource Etiqueta}" />
+                        <ComboBox ItemsSource="{Binding Politicas}" DisplayMemberPath="Nombre"
+                                  SelectedItem="{Binding PoliticaSeleccionada}" Margin="0,0,0,12" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="Episodios" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBox Text="{Binding NumEpisodios, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource Etiqueta}">
+                            <Run Text="Velocidad: " /><Run Text="{Binding Fps, Mode=OneWay}" Foreground="#FFFFFF" /><Run Text=" pasos/s" Foreground="#FFFFFF" />
+                        </TextBlock>
+                        <Slider Minimum="1" Maximum="60" Value="{Binding Fps}" IsSnapToTickEnabled="True" TickFrequency="1" />
+
+                        <!-- Grabar el test en GIF (Backend/grabador_gif.py): una sola línea discreta -->
+                        <DockPanel Margin="0,14,0,0">
+                            <Button DockPanel.Dock="Right" Content="Carpeta…" Style="{StaticResource BotonEnlace}"
+                                    Command="{Binding CambiarCarpetaGrabacionesCommand}"
+                                    ToolTip="{Binding CarpetaGrabaciones}" ToolTipService.InitialShowDelay="200" />
+                            <CheckBox Content="Grabar GIF" IsChecked="{Binding GrabarGif}" Style="{StaticResource CasillaPequena}">
+                                <CheckBox.ToolTip>
+                                    <TextBlock MaxWidth="320" TextWrapping="Wrap"
+                                               Text="Una carpeta por test con la fecha y la hora: un GIF con todos los episodios y otro por episodio, con la información del episodio arriba a la derecha." />
+                                </CheckBox.ToolTip>
+                            </CheckBox>
+                        </DockPanel>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- ===== Columna derecha: agente jugando y resultados ===== -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />      <!-- Juego -->
+                        <RowDefinition Height="Auto" />   <!-- Estado -->
+                        <RowDefinition Height="Auto" />   <!-- Resumen -->
+                        <RowDefinition Height="170" />    <!-- Tabla de episodios -->
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- ===== Juego y, debajo, la gráfica del valor ===== -->
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Style="{StaticResource Pantalla}">
+                                <Grid>
+                                    <Image Source="{Binding Visor.Imagen}" Stretch="Uniform" />
+                                    <!-- Marcador encima del juego -->
+                                    <views:MarcadorView DataContext="{Binding Marcador}" />
+                                    <TextBlock Text="Elige un modelo y pulsa Probar" FontFamily="{StaticResource FuenteTitulo}" FontSize="14"
+                                               Foreground="{StaticResource ColorTextoSecundario}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Visor.Imagen}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+
+                            <!-- Gráfica del valor (opcional) -->
+                            <Border Grid.Row="1" Height="130" Margin="0,10,0,0" Style="{StaticResource PanelLateral}"
+                                    Padding="12,8" Visibility="{Binding MostrarValor, Converter={StaticResource BoolAVisibilidad}}">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top">
+                                        <TextBlock DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource ColorDestacado}">
+                                            <Run Text="Ahora: " Foreground="#A8A8A8" /><Run Text="{Binding Valor.Actual, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Valor.Titulo}" Style="{StaticResource TituloPanel}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <!-- Escala: máximo arriba y mínimo abajo -->
+                                    <Grid DockPanel.Dock="Left" Width="48" Margin="0,6,8,0">
+                                        <TextBlock Text="{Binding Valor.Maximo}" FontSize="12" Foreground="#A8A8A8" VerticalAlignment="Top" />
+                                        <TextBlock Text="{Binding Valor.Minimo}" FontSize="12" Foreground="#A8A8A8" VerticalAlignment="Bottom" />
+                                    </Grid>
+                                    <Border Margin="0,6,0,0" BorderBrush="#40FFFFFF" BorderThickness="1,0,0,1">
+                                        <Grid>
+                                            <!-- Stretch=Fill: la línea ocupa todo el recuadro (pasos en X, valor en Y) -->
+                                            <Polyline Points="{Binding Valor.Puntos}" Stretch="Fill" Margin="2"
+                                                      Stroke="{StaticResource ColorDestacado}" StrokeThickness="2" StrokeLineJoin="Round"
+                                                      Visibility="{Binding Valor.HayDatos, Converter={StaticResource BoolAVisibilidad}}" />
+                                            <TextBlock Text="Pulsa Probar para ver cómo cambia el valor" Style="{StaticResource TextoSecundario}"
+                                                       FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Visibility="{Binding Valor.HayDatos, Converter={StaticResource BoolAVisibilidad}, ConverterParameter=Invertir}" />
+                                        </Grid>
+                                    </Border>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- ===== Paneles laterales (cada uno solo si está activado) ===== -->
+                        <ScrollViewer Grid.Column="1" Width="262" Margin="12,0,0,0" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding HayPanelLateral, Converter={StaticResource BoolAVisibilidad}}">
+                            <StackPanel>
+
+                                <!-- Lo que ve la red -->
+                                <Border Style="{StaticResource PanelLateral}"
+                                        Visibility="{Binding MostrarRed, Converter={StaticResource BoolAVisibilidad}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Lo que ve la red" Style="{StaticResource TituloPanel}" />
+                                        <Border Width="196" Height="196" Margin="0,10,0,0" Background="#000000"
+                                                BorderBrush="#5A5A5A" BorderThickness="2">
+                                            <!-- Ampliada sin suavizar para que se vean los píxeles reales -->
+                                            <Image Source="{Binding VisorRed.Imagen}" Stretch="Uniform"
+                                                   RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ExplicacionPanel}"
+                                                   Text="64×64 píxeles: es todo lo que recibe la red. El ratón ocupa solo unos pocos píxeles; por eso la red IMPALA, que lo localiza mejor, funcionó y la de Nature no." />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Lo que piensa -->
+                                <Border Style="{StaticResource PanelLateral}"
+                                        Visibility="{Binding MostrarPensamiento, Converter={StaticResource BoolAVisibilidad}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Lo que piensa" Style="{StaticResource TituloPanel}" />
+                                        <TextBlock Text="{Binding Pensamiento.Titulo}" FontWeight="Bold"
+                                                   Foreground="{StaticResource ColorDestacado}" Margin="0,8,0,4" />
+                                        <Grid>
+                                            <!-- Una fila por acción: flecha, barra y valor; la elegida en amarillo -->
+                                            <ItemsControl ItemsSource="{Binding Pensamiento.Barras}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,4">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="30" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="56" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Nombre}" FontSize="20" FontWeight="Bold"
+                                                                       VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Elegida}" Value="True">
+                                                                                <Setter Property="Foreground" Value="{StaticResource ColorDestacado}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <ProgressBar Grid.Column="1" Value="{Binding Proporcion, Mode=OneWay}">
+                                                                <ProgressBar.Style>
+                                                                    <Style TargetType="ProgressBar" BasedOn="{StaticResource BarraDecision}">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Elegida}" Value="True">
+                                                                                <Setter Property="Foreground" Value="{StaticResource ColorDestacado}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </ProgressBar.Style>
+                                                            </ProgressBar>
+                                                            <TextBlock Grid.Column="2" Text="{Binding Texto}" FontSize="14"
+                                                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="Pulsa Probar para ver sus decisiones paso a paso" TextAlignment="Center"
+                                                       Style="{StaticResource TextoSecundario}" VerticalAlignment="Center"
+                                                       Visibility="{Binding Pensamiento.HayDatos, Converter={StaticResource BoolAVisibilidad}, ConverterParameter=Invertir}" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding Pensamiento.AccionTexto}" FontWeight="Bold"
+                                                   Foreground="{StaticResource ColorDestacado}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        <TextBlock Text="{Binding Pensamiento.ValorEstado}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding Pensamiento.Explicacion}" Style="{StaticResource ExplicacionPanel}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Seguridad de la decisión -->
+                                <Border Style="{StaticResource PanelLateral}"
+                                        Visibility="{Binding MostrarSeguridad, Converter={StaticResource BoolAVisibilidad}}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Pensamiento.ConfianzaTexto}" FontWeight="Bold" />
+                                            <TextBlock Text="Seguridad" Style="{StaticResource TituloPanel}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding Pensamiento.Confianza, Mode=OneWay}" Margin="0,10,0,0">
+                                            <ProgressBar.Style>
+                                                <Style TargetType="ProgressBar" BasedOn="{StaticResource BarraDecision}">
+                                                    <Setter Property="Foreground" Value="{StaticResource ColorExito}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Pensamiento.Duda}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource ColorFallo}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ProgressBar.Style>
+                                        </ProgressBar>
+                                        <!-- Aviso grande cuando la mejor y la segunda acción casi empatan -->
+                                        <TextBlock Text="¡DUDA!" FontFamily="{StaticResource FuenteTitulo}" FontSize="16"
+                                                   Foreground="{StaticResource ColorFallo}" Effect="{StaticResource SombraTexto}"
+                                                   HorizontalAlignment="Center" Margin="0,10,0,0"
+                                                   Visibility="{Binding Pensamiento.Duda, Converter={StaticResource BoolAVisibilidad}}" />
+                                        <TextBlock Text="{Binding Pensamiento.ExplicacionSeguridad}" Style="{StaticResource ExplicacionPanel}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Historial de acciones -->
+                                <Border Style="{StaticResource PanelLateral}"
+                                        Visibility="{Binding MostrarHistorial, Converter={StaticResource BoolAVisibilidad}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Historial" Style="{StaticResource TituloPanel}" />
+                                        <!-- Últimas 20 flechas: blanca = se mueve, roja = choca, naranja = vuelve atrás -->
+                                        <ItemsControl ItemsSource="{Binding Historial.Acciones}" Margin="0,10,0,0" MinHeight="56">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Width="22" Height="26" Margin="1" Background="#1A1A1A">
+                                                        <TextBlock Text="{Binding Nombre}" FontSize="17" FontWeight="Bold"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding VueltaAtras}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#FFAA00" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Choque}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource ColorFallo}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Margin="0,8,0,0">
+                                            <Run Text="Choques: " Foreground="#A8A8A8" /><Run Text="{Binding Historial.Choques, Mode=OneWay}" Foreground="{StaticResource ColorFallo}" FontWeight="Bold" />
+                                            <Run Text="   Vueltas atrás: " Foreground="#A8A8A8" /><Run Text="{Binding Historial.VueltasAtras, Mode=OneWay}" Foreground="#FFAA00" FontWeight="Bold" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ExplicacionPanel}"
+                                                   Text="Blanca: se mueve. Roja: choca contra una pared (la imagen no cambia). Naranja: deshace el paso anterior. Muchas rojas o naranjas seguidas = está atascado en un bucle." />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding Estado}" TextWrapping="Wrap" />
+                        <!-- Qué se ha grabado (solo si hay grabación) -->
+                        <TextBlock Text="{Binding EstadoGrabacion}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Foreground="{StaticResource ColorExito}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <DockPanel Grid.Row="2" Margin="0,4,0,8">
+                        <Button DockPanel.Dock="Right" Content="Abrir carpeta" Command="{Binding AbrirCarpetaGrabacionCommand}"
+                                FontSize="9" Padding="10,4" MinHeight="30" Margin="8,0,0,0"
+                                ToolTip="{Binding TextoAbrirCarpeta}" />
+                        <Button DockPanel.Dock="Right" Content="Repetir nivel" Command="{Binding RepetirNivelCommand}"
+                                FontSize="9" Padding="10,4" MinHeight="30"
+                                ToolTip="Vuelve a probar el nivel de la fila elegida en la tabla" />
+                        <TextBlock Text="{Binding Resumen}" FontWeight="Bold" VerticalAlignment="Center"
+                                   Foreground="{StaticResource ColorDestacado}" TextWrapping="Wrap" />
+                    </DockPanel>
+
+                    <ListView Grid.Row="3" ItemsSource="{Binding Resultados}" SelectedItem="{Binding ResultadoSeleccionado}">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Episodio" Width="80" DisplayMemberBinding="{Binding N}" />
+                                <GridViewColumn Header="Nivel" Width="120" DisplayMemberBinding="{Binding Nivel}" />
+                                <GridViewColumn Header="Pasos" Width="70" DisplayMemberBinding="{Binding Pasos}" />
+                                <GridViewColumn Header="Recompensa" Width="110" DisplayMemberBinding="{Binding Recompensa}" />
+                                <GridViewColumn Header="Resultado" Width="140">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <!-- Verde si llega al objetivo, rojo si se acaba el tiempo -->
+                                            <TextBlock Text="{Binding ExitoTexto}" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource ColorFallo}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Exito}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource ColorExito}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+    </TabControl>
+</UserControl>

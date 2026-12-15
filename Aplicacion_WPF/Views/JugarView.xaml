@@ -1,0 +1,116 @@
+<UserControl x:Class="Aplicacion_WPF.Views.JugarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Aplicacion_WPF.ViewModels"
+             xmlns:views="clr-namespace:Aplicacion_WPF.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:JugarViewModel}"
+             d:DesignHeight="700" d:DesignWidth="900">
+
+    <Grid Margin="24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />  <!-- Selección y opciones -->
+            <ColumnDefinition Width="*" />    <!-- Juego -->
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Columna izquierda: juegos y opciones ===== -->
+        <Grid Grid.Column="0" Margin="0,0,24,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />  <!-- Título -->
+                <RowDefinition Height="*" />     <!-- Juegos -->
+                <RowDefinition Height="Auto" />  <!-- Detalle y opciones -->
+                <RowDefinition Height="Auto" />  <!-- Botones -->
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Jugar" Style="{StaticResource TituloPantalla}" />
+
+            <!-- Los 16 juegos como casillas de inventario; bloqueado mientras se juega -->
+            <ListBox Grid.Row="1"
+                     ItemsSource="{Binding Juegos}"
+                     SelectedItem="{Binding JuegoSeleccionado}"
+                     ItemContainerStyle="{StaticResource Casilla}">
+                <ListBox.Style>
+                    <Style TargetType="ListBox" BasedOn="{StaticResource ListaCasillas}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Jugando}" Value="True">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.Style>
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Nombre}" FontSize="16" FontWeight="Bold" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Detalle del juego y opciones -->
+            <StackPanel Grid.Row="2" Margin="0,14,0,0">
+                <TextBlock Text="{Binding JuegoSeleccionado.Nombre}" FontFamily="{StaticResource FuenteTitulo}"
+                           FontSize="13" Foreground="{StaticResource ColorDestacado}" Effect="{StaticResource SombraTexto}" />
+                <TextBlock Text="{Binding JuegoSeleccionado.Descripcion}" TextWrapping="Wrap" Margin="0,8,0,12" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Dificultad" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <ComboBox ItemsSource="{Binding Dificultades}" SelectedItem="{Binding Dificultad}" Width="100" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox Content="Nivel fijo, semilla:" IsChecked="{Binding UsarNivelFijo}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox Text="{Binding SemillaNivel}" Width="90" IsEnabled="{Binding UsarNivelFijo}" />
+                </StackPanel>
+
+                <TextBlock Margin="0,12,0,0" FontSize="14" Style="{StaticResource TextoSecundario}"
+                           Text="Controles: flechas para moverse; algunos juegos usan Q, W, E, A, S, D para acciones especiales." />
+            </StackPanel>
+
+            <!-- Botones -->
+            <UniformGrid Grid.Row="3" Columns="2" Margin="0,14,0,0">
+                <Button Content="Jugar" Command="{Binding JugarCommand}" Height="44" Margin="0,0,6,0" />
+                <Button Content="Detener" Command="{Binding DetenerCommand}" Height="44" Margin="6,0,0,0" />
+            </UniformGrid>
+        </Grid>
+
+        <!-- ===== Columna derecha: el juego ===== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Focusable para recibir el teclado; se enfoca al empezar la partida o al hacer clic -->
+            <Border x:Name="AreaJuego" Grid.Row="0" Style="{StaticResource Pantalla}" Focusable="True"
+                    FocusVisualStyle="{x:Null}" MouseDown="AreaJuego_MouseDown">
+                <Grid>
+                    <Image Source="{Binding Visor.Imagen}" Stretch="Uniform" />
+                    <!-- Marcador encima del juego -->
+                    <views:MarcadorView DataContext="{Binding Marcador}" />
+                    <TextBlock Text="Pulsa Jugar para empezar" FontFamily="{StaticResource FuenteTitulo}" FontSize="14"
+                               Foreground="{StaticResource ColorTextoSecundario}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Visor.Imagen}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+            <TextBlock Grid.Row="1" Text="{Binding Estado}" Margin="0,10,0,0" TextWrapping="Wrap" />
+        </Grid>
+    </Grid>
+</UserControl>

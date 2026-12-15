@@ -1,0 +1,161 @@
+<Window x:Class="Aplicacion_WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Aplicacion_WPF.ViewModels"
+        xmlns:views="clr-namespace:Aplicacion_WPF.Views"
+        xmlns:servicios="clr-namespace:Aplicacion_WPF.Services"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="ProcMaze" Height="800" Width="1280" MinHeight="650" MinWidth="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource FondoBloques}"
+        FontFamily="{StaticResource FuenteTexto}" FontSize="16"
+        Foreground="{StaticResource ColorTexto}">
+
+    <Window.Resources>
+        <!-- Qué vista se dibuja para cada ViewModel -->
+        <DataTemplate DataType="{x:Type vm:JugarViewModel}">
+            <views:JugarView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestViewModel}">
+            <views:TestView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ResultadosViewModel}">
+            <views:ResultadosView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EntrenarViewModel}">
+            <views:EntrenarView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AjustesViewModel}">
+            <views:AjustesView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Viñeta: oscurece los bordes de la ventana -->
+        <Rectangle IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <RadialGradientBrush RadiusX="0.75" RadiusY="0.75">
+                    <GradientStop Color="#00000000" Offset="0.45" />
+                    <GradientStop Color="#B0000000" Offset="1" />
+                </RadialGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== Menú izquierdo ===== -->
+            <DockPanel Grid.Column="0" Margin="30,30,25,20">
+
+                <!-- Pie: versión, como en la pantalla de inicio de un juego -->
+                <TextBlock DockPanel.Dock="Bottom" Text="ProcMaze v0.1 · Introducción a la IA · UMH"
+                           FontSize="13" Style="{StaticResource TextoSecundario}" />
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Right" Text="F11: pantalla completa" FontSize="13"
+                               Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+                    <CheckBox Content="Sonido" FontSize="14" VerticalAlignment="Center"
+                              IsChecked="{Binding Activado, Source={x:Static servicios:Sonidos.Instancia}}" />
+                </DockPanel>
+
+                <!-- Logo con texto destacado inclinado que late -->
+                <Grid DockPanel.Dock="Top" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="PROC" Style="{StaticResource Logo}" />
+                        <TextBlock Text="MAZE" Style="{StaticResource Logo}" Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Frase}" Cursor="Hand" ToolTip="Clic para otra frase"
+                               FontFamily="{StaticResource FuenteTitulo}" FontSize="10"
+                               Foreground="{StaticResource ColorDestacado}"
+                               Effect="{StaticResource SombraTexto}"
+                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-22"
+                               RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                                <RotateTransform Angle="-14" />
+                            </TransformGroup>
+                        </TextBlock.RenderTransform>
+                        <TextBlock.InputBindings>
+                            <MouseBinding Gesture="LeftClick" Command="{Binding OtraFraseCommand}" />
+                        </TextBlock.InputBindings>
+                        <TextBlock.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                                         From="1" To="1.12" Duration="0:0:0.45" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                                         From="1" To="1.12" Duration="0:0:0.45" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </TextBlock.Triggers>
+                    </TextBlock>
+                </Grid>
+
+                <!-- Botones -->
+                <StackPanel VerticalAlignment="Center">
+                    <Button Content="Jugar" Style="{StaticResource BotonMenu}" Command="{Binding IrJugarCommand}" />
+                    <Button Content="Test" Style="{StaticResource BotonMenu}" Command="{Binding IrTestCommand}" />
+                    <Button Content="Resultados" Style="{StaticResource BotonMenu}" Command="{Binding IrResultadosCommand}" />
+                    <Button Content="Entrenar" Style="{StaticResource BotonMenu}" Command="{Binding IrEntrenarCommand}" />
+                    <!-- Ajustes y Salir en la misma fila, como «Opciones...» y «Salir» en el menú de un juego -->
+                    <UniformGrid Columns="2" Margin="0,20,0,0">
+                        <Button Content="Ajustes" Style="{StaticResource BotonMenu}" Command="{Binding IrAjustesCommand}" Margin="0,0,5,10" />
+                        <Button Content="Salir" Style="{StaticResource BotonMenu}" Command="{Binding SalirCommand}" Margin="5,0,0,10" />
+                    </UniformGrid>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- ===== Panel derecho: la vista de la opción elegida ===== -->
+            <Border Grid.Column="1" Margin="0,30,30,30" Style="{StaticResource Panel}">
+                <Grid>
+                    <TextBlock Text="Selecciona una opción" FontFamily="{StaticResource FuenteTitulo}" FontSize="16"
+                               Foreground="{StaticResource ColorTextoSecundario}" Effect="{StaticResource SombraTexto}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding VistaActual}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <ContentControl Content="{Binding VistaActual, NotifyOnTargetUpdated=True}">
+                        <ContentControl.RenderTransform>
+                            <TranslateTransform />
+                        </ContentControl.RenderTransform>
+                        <ContentControl.Triggers>
+                            <!-- Cada vez que cambia la pantalla: fundido de entrada y desplazamiento desde la derecha -->
+                            <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.25" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         From="24" To="0" Duration="0:0:0.25">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ContentControl.Triggers>
+                    </ContentControl>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

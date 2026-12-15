@@ -1,0 +1,94 @@
+<!--
+    Marcador encima del juego (Jugar y Test). Su DataContext es un MarcadorViewModel.
+    No recibe clics: el ratón y el teclado siguen llegando al juego.
+-->
+<UserControl x:Class="Aplicacion_WPF.Views.MarcadorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Aplicacion_WPF.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:MarcadorViewModel}"
+             d:DesignHeight="400" d:DesignWidth="400"
+             IsHitTestVisible="False">
+
+    <UserControl.Resources>
+        <Style x:Key="EtiquetaMarcador" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource FuenteTitulo}" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Foreground" Value="#A8A8A8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,3" />
+        </Style>
+        <Style x:Key="ValorMarcador" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource FuenteTitulo}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Effect" Value="{StaticResource SombraTexto}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Recuadro de puntuación, arriba a la izquierda -->
+        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="12,8"
+                Background="#B4000000" BorderBrush="#000000" BorderThickness="2"
+                Visibility="{Binding Activo, Converter={StaticResource BoolAVisibilidad}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="EPISODIO" Style="{StaticResource EtiquetaMarcador}" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Episodio}" Style="{StaticResource ValorMarcador}" />
+
+                <TextBlock Grid.Row="1" Text="PASOS" Style="{StaticResource EtiquetaMarcador}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Pasos}" Style="{StaticResource ValorMarcador}" />
+
+                <TextBlock Grid.Row="2" Text="RECOMPENSA" Style="{StaticResource EtiquetaMarcador}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Recompensa}" Style="{StaticResource ValorMarcador}" />
+
+                <TextBlock Grid.Row="3" Text="RACHA" Style="{StaticResource EtiquetaMarcador}" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource ValorMarcador}"
+                           Foreground="{StaticResource ColorDestacado}">
+                    <Run Text="{Binding Racha, Mode=OneWay}" /><Run Text=" (máx " FontSize="9" Foreground="#A8A8A8" /><Run Text="{Binding MejorRacha, Mode=OneWay}" FontSize="9" Foreground="#A8A8A8" /><Run Text=")" FontSize="9" Foreground="#A8A8A8" />
+                </TextBlock>
+
+                <TextBlock Grid.Row="4" Text="ÉXITOS" Style="{StaticResource EtiquetaMarcador}" />
+                <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Exitos}" Style="{StaticResource ValorMarcador}" />
+            </Grid>
+        </Border>
+
+        <!-- Aviso grande al terminar cada episodio -->
+        <TextBlock Text="{Binding Mensaje}" FontFamily="{StaticResource FuenteTitulo}" FontSize="26"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
+            <TextBlock.Effect>
+                <DropShadowEffect Color="#000000" ShadowDepth="4" Direction="315" BlurRadius="0" Opacity="1" />
+            </TextBlock.Effect>
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{StaticResource ColorFallo}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MensajeExito}" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource ColorExito}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Mensaje}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </Grid>
+</UserControl>
