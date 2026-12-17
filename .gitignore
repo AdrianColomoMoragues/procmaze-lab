@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# ProcMaze Lab: el perfil de publicación sí se sube (el de arriba ignora *.pubxml);
+# la carpeta que generan publicar.ps1 y el instalador, no (los .zip y .exe van a GitHub → Releases)
+!Aplicacion_WPF/Properties/PublishProfiles/Windows-x64.pubxml
+publicacion/

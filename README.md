@@ -13,6 +13,9 @@ La interfaz está hecha en **C# / WPF (.NET 10)** con el patrón **MVVM**. El tr
 1. [Qué se puede hacer](#qué-se-puede-hacer)
 2. [Requisitos](#requisitos)
 3. [Instalación](#instalación)
+   - [Opción A: versión compilada (sin Visual Studio)](#opción-a-versión-compilada-sin-visual-studio)
+   - [Opción B: desde el código (para desarrollar)](#opción-b-desde-el-código-para-desarrollar)
+   - [Generar una versión nueva (instalador y .zip)](#generar-una-versión-nueva-instalador-y-zip)
 4. [Cómo encuentra la app el proyecto de Python](#cómo-encuentra-la-app-el-proyecto-de-python)
 5. [Uso de cada pantalla](#uso-de-cada-pantalla)
 6. [Dónde se guarda cada cosa](#dónde-se-guarda-cada-cosa)
@@ -41,9 +44,9 @@ Además: sonidos, frases aleatorias en el menú, pantalla completa con **F11**, 
 
 ### Para la aplicación
 
-- **Windows 10 u 11** (WPF solo funciona en Windows).
-- **Visual Studio 2026 Community** (o posterior) con la carga de trabajo **«Desarrollo de escritorio de .NET»**, que incluye el SDK de **.NET 10**.
-  También se puede compilar sin Visual Studio, solo con el [SDK de .NET 10](https://dotnet.microsoft.com/download).
+- **Windows 10 u 11 de 64 bits** (WPF solo funciona en Windows).
+- **Para usarla** con la versión compilada (instalador o `.zip`): nada más, porque lleva .NET incluido.
+- **Para compilarla o modificarla:** **Visual Studio 2026 Community** (o posterior) con la carga de trabajo **«Desarrollo de escritorio de .NET»**, que incluye el SDK de **.NET 10**. También se puede compilar sin Visual Studio, solo con el [SDK de .NET 10](https://dotnet.microsoft.com/download).
 
 ### Para la parte de Python (obligatorio)
 
@@ -89,7 +92,26 @@ pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 
 Para que la app lo encuentre sin configurar nada, déjalo en **`C:\proyectos\proyecto-rl-procgen`**. Si está en otra carpeta, se cambia en **Ajustes** (ver el siguiente apartado).
 
-### 2. Descargar y abrir la aplicación
+### 2. Instalar la aplicación
+
+Hay dos formas. Si solo vas a usarla, la **opción A** es la más rápida.
+
+#### Opción A: versión compilada (sin Visual Studio)
+
+En [GitHub → Releases](https://github.com/AdrianColomoMoragues/procmaze-lab/releases) descarga la última versión. Hay dos archivos, elige uno:
+
+- **`ProcMazeLab-<versión>-instalador.exe`** (recomendado): ábrelo y sigue los pasos. Se instala solo para tu usuario, sin permisos de administrador, en `%LocalAppData%\Programs\ProcMaze Lab`, y crea un acceso directo en el menú Inicio (y en el escritorio, si lo marcas). Se desinstala desde *Configuración → Aplicaciones*.
+- **`ProcMazeLab-<versión>-win-x64.zip`** (portable): descomprímelo en una carpeta tuya (por ejemplo `C:\proyectos\ProcMazeLab`) y abre `Aplicacion_WPF.exe`. No lo descomprimas en *Archivos de programa*: la app guarda su `config.json` junto al `.exe` y ahí no tendría permiso.
+
+Las dos versiones llevan .NET incluido: no hace falta instalar nada más que el proyecto de Python del paso 1.
+
+> La primera vez, Windows puede mostrar «Windows protegió su PC» porque la app no está firmada digitalmente. Pulsa **Más información → Ejecutar de todas formas**.
+
+Después, sigue en el [paso 3](#3-comprobar-que-todo-está-bien).
+
+#### Opción B: desde el código (para desarrollar)
+
+Descarga el repositorio:
 
 ```powershell
 cd C:\proyectos
@@ -98,7 +120,7 @@ git clone https://github.com/AdrianColomoMoragues/procmaze-lab.git Aplicacion_WP
 
 Abre **`Aplicacion_WPF.slnx`** con Visual Studio.
 
-### 3. Compilar y ejecutar
+#### Compilar y ejecutar
 
 En Visual Studio, pulsa **F5** (o *Depurar → Iniciar depuración*).
 
@@ -110,15 +132,42 @@ dotnet run --project Aplicacion_WPF
 
 Al compilar, los scripts de `Backend/` y los sonidos se copian junto al ejecutable (`Aplicacion_WPF\bin\Debug\net10.0-windows\`).
 
-### 4. Comprobar que todo está bien
+### 3. Comprobar que todo está bien
 
 Abre **Ajustes → Comprobar entorno**. Cada comprobación sale con **✓** (correcto), **!** (aviso: funciona, pero con limitaciones; por ejemplo, sin GPU) o **✗** (error). Si todo está en ✓, la app puede jugar, probar modelos y generar gráficas.
+
+### Generar una versión nueva (instalador y .zip)
+
+Para quien mantiene la app y quiere publicar una versión en GitHub → Releases.
+
+1. *(Opcional, solo para el instalador `.exe`)* Instala [Inno Setup](https://jrsoftware.org/isdl.php) (versión 6 o 7), que es gratuito.
+2. Desde la carpeta del repositorio, en PowerShell:
+
+   ```powershell
+   .\publicar.ps1 -Version 0.1.0
+   ```
+
+   Si PowerShell no deja ejecutar scripts: `powershell -ExecutionPolicy Bypass -File .\publicar.ps1 -Version 0.1.0`
+
+3. El script deja en la carpeta `publicacion\` (que no se sube al repositorio):
+   - `ProcMazeLab\`: la app publicada, con `Aplicacion_WPF.exe`, `Backend\`, `Sonidos\` y el README.
+   - `ProcMazeLab-0.1.0-win-x64.zip`: la versión portable.
+   - `ProcMazeLab-0.1.0-instalador.exe`: el instalador, solo si Inno Setup está instalado.
+4. En GitHub: **Releases → Draft a new release**. Crea la etiqueta `v0.1.0`, escribe las novedades y adjunta el `.zip` y el instalador.
+
+Archivos que intervienen:
+
+| Archivo | Qué hace |
+|---|---|
+| `Aplicacion_WPF/Properties/PublishProfiles/Windows-x64.pubxml` | Perfil de publicación: Windows x64, .NET incluido, un solo `.exe`. También se usa desde Visual Studio (clic derecho en el proyecto → **Publicar**). |
+| `publicar.ps1` | Publica, crea el `.zip` y, si puede, el instalador. |
+| `instalador/ProcMazeLab.iss` | Script de Inno Setup: instalación por usuario, accesos directos y desinstalación. |
 
 ---
 
 ## Cómo encuentra la app el proyecto de Python
 
-La app guarda dos rutas en un **`config.json` junto al ejecutable** (`bin\Debug\net10.0-windows\config.json`). Se crea solo la primera vez, con estos valores por defecto:
+La app guarda dos rutas en un **`config.json` junto al ejecutable** (con el instalador, en `%LocalAppData%\Programs\ProcMaze Lab\`; compilando, en `bin\Debug\net10.0-windows\`). Se crea solo la primera vez, con estos valores por defecto:
 
 ```json
 {
@@ -249,7 +298,7 @@ La pestaña **En marcha** muestra el progreso en directo: pasos, velocidad, tiem
 
 | Qué | Dónde |
 |---|---|
-| Rutas de Python y del proyecto | `Aplicacion_WPF\bin\Debug\net10.0-windows\config.json` |
+| Rutas de Python y del proyecto | `config.json` junto al `.exe`: `%LocalAppData%\Programs\ProcMaze Lab\` si usas el instalador, la carpeta del `.zip` si usas la portable, o `Aplicacion_WPF\bin\Debug\net10.0-windows\` si la compilas |
 | Opciones recordadas de cada pantalla (juego, modelo, casillas, sonido...) | `%AppData%\ProcMaze Lab\preferencias.json` |
 | Grabaciones en GIF de Test (por defecto) | `Documentos\ProcMaze Lab\Grabaciones\<fecha-hora>\` |
 | Configuraciones de los entrenamientos lanzados desde la app | `%AppData%\ProcMaze Lab\entrenamientos\` |
